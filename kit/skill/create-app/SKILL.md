@@ -9,7 +9,7 @@ One command takes a new app from nothing to live at `https://<slug>.solhann.net`
 
 ## What it does
 1. Scaffolds an on-brand starter into the apps folder (`~/Documents/webapps/<slug>/`):
-   `index.html`, a README whose front matter feeds the gallery, and a 15-line deploy caller.
+   `index.html`, a README whose front matter feeds the gallery, and a short deploy caller (`template/deploy.yml`).
 2. Creates the **public** repo `sol-apps/<slug>` and pushes. **The push is the deploy**: the
    caller runs `sol-apps/create/.github/workflows/simple.yml`, and the first run creates
    the app on prod — the site, and for `--backend pocketbase` its own PocketBase too.
