@@ -88,17 +88,24 @@ jobs:
       # (snapshot first, failures quarantined). --checksum leaves unchanged files alone so
       # PocketBase does not restart for nothing; the empty dirs and --delete make a removed
       # hook or migration disappear from prod too.
+      # One rsync per directory, each into the directory itself, never into <slug>/:
+      # sol may only traverse /var/lib/pocketbase/<slug>/ (--x), and rrsync 3.2.8 opens
+      # an existing destination before rsync runs, so <slug>/ fails with "post-realpath
+      # open failed". pb_hooks/ and pb_migrations/ are sol's own. Hooks go first, as before.
       - name: Deploy hooks and migrations
         if: steps.backend.outputs.pocketbase == 'true'
         run: |
           mkdir -p pb_hooks pb_migrations
-          for i in 1 2 3 4 5; do
-            rsync -rlptz --checksum --delete -e "$SSH" --rsync-path=pb-rsync \
-              ./pb_hooks ./pb_migrations "sol@$SERVER_IP:$SLUG/" && exit 0
-            echo "rsync attempt $i failed; retrying in $((i*3))s"
-            sleep $((i*3))
+          for dir in pb_hooks pb_migrations; do
+            ok=0
+            for i in 1 2 3 4 5; do
+              rsync -rlptz --checksum --delete -e "$SSH" --rsync-path=pb-rsync \
+                "./$dir/" "sol@$SERVER_IP:$SLUG/$dir/" && { ok=1; break; }
+              echo "rsync of $dir attempt $i failed; retrying in $((i*3))s"
+              sleep $((i*3))
+            done
+            [ "$ok" = 1 ] || exit 1
           done
-          exit 1
 
       # A new app's certificate can take a minute; say so rather than fail the deploy.
       - name: Live

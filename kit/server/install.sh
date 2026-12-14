@@ -197,8 +197,10 @@ if [ -n "$mine" ]; then
   # Its server code gets through owner-lane, pb-deploy-jail and rrsync to rsync itself.
   # With nothing on stdin the rsync server sees only the stream end ("connection
   # unexpectedly closed", code 12) and writes nothing; a refusal says denied or rrsync error.
+  # The deploy sends each of pb_hooks/ and pb_migrations/ on its own: sol may not read
+  # $mine/ itself, and rrsync 3.2.8 opens the destination first.
   expect "$mine's server code reaches its jail" "connection unexpectedly closed" \
-    "$(lane "pb-rsync --server -logDtprce.iLsfxCIvu . $mine/")"
+    "$(lane "pb-rsync --server -logDtprce.iLsfxCIvu . $mine/pb_hooks/")"
 else
   echo "  ✗ $APPS lists no app with a PocketBase"; fail=$((fail + 1))
 fi

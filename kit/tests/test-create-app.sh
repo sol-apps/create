@@ -83,6 +83,10 @@ echo "the kit:"
 W="$ROOT/.github/workflows/simple.yml"
 check "the workflow never publishes kit/" grep -qF -- "--exclude '/kit/'" "$W"
 check "nor pb_hooks/ and pb_migrations/" grep -qF -- "--exclude 'pb_hooks/' --exclude 'pb_migrations/'" "$W"
+# sol may only traverse <slug>/ on prod and rrsync 3.2.8 opens the destination first, so
+# server code goes one directory at a time into that directory (the 2026-12-02 outage).
+check "server code goes to <slug>/<dir>/, one directory at a time" grep -qF '"./$dir/" "sol@$SERVER_IP:$SLUG/$dir/"' "$W"
+refute "and never both at once into <slug>/" grep -qF './pb_hooks ./pb_migrations' "$W"
 check "create deploys through the workflow beside it" grep -qF 'uses: ./.github/workflows/simple.yml' "$ROOT/.github/workflows/deploy.yml"
 check "the template's caller is the one new apps get" grep -qF "$CALLER" "$ROOT/kit/skill/create-app/template/deploy.yml"
 for f in "$ROOT"/kit/bin/* "$ROOT"/kit/skill/install-skill.sh "$ROOT"/kit/skill/create-app/create-app.sh "$ROOT"/kit/server/*; do
